@@ -1,0 +1,42 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Opération Évasion</title>
+<meta name="claude:search" content="Jeu de piste sur smartphone en français. On résout cinq énigmes (clavier téléphonique, morse, calcul, message codé, symboles) puis on prend un selfie pour découvrir son verdict.">
+<style>
+:root{color-scheme:light;--bg:#f4f1ea;--card:#fff;--fg:#1d1d1f;--ac:#c2410c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#141416;--card:#222226;--fg:#eee;--ac:#fb923c}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#141416;--card:#222226;--fg:#eee;--ac:#fb923c}
+body{margin:0;background:var(--bg);color:var(--fg);font:18px/1.5 system-ui,sans-serif}
+main{max-width:30rem;margin:auto;padding:1rem}
+section{background:var(--card);border-radius:14px;padding:1.2rem}
+h1{font-size:1.4rem;color:var(--ac)}
+.code{font:700 1.4rem monospace;text-align:center;margin:1rem 0;overflow-wrap:anywhere}
+input,button{font:inherit;width:100%;box-sizing:border-box;padding:.7rem;border-radius:8px;margin-top:.6rem;border:2px solid var(--ac);background:var(--card);color:var(--fg)}
+button{background:var(--ac);color:var(--card);font-weight:700}
+img{max-width:100%;border-radius:8px;margin-top:.6rem}a{color:var(--ac)}
+</style></head><body><main><section id="s"></section></main>
+<script>
+const E=[
+["Le vieux téléphone","Ce message est codé « à l’ancienne ».","7 · 777 · 444 · 7777 · 666 · 66","prison"],
+["Les coups sur le mur","Votre voisin de cellule tape un message. Montez le son, écoutez (autant de fois que nécessaire), notez les sons courts et longs, puis décodez-les.",".. / -. / ..-. / . / .-. / -. / .- / .-.. / .","infernale"],
+["Le matricule","Calculez 12 × 12, retirez 100, ajoutez le nombre de lettres du mot ÉVADÉS, puis ajoutez 4.","(12×12) − 100 + ? + 4","54"],
+["Le nom codé","Un nom a été codé. À vous de le retrouver.","GFSPOTUSFF","feronstree"],
+["Le cadenas renforcé","Chaque symbole cache un nombre. Trouvez la durée de votre peine en minutes.","🔒 + 🔒 + 🔒 = 45<br>🔑 + 🔑 − 🔒 = 35<br>⛓️ − 🔑 = 🔒 + 5<br><br>🔒 + 🔑 × ⛓️ ÷ 🔒 = ?","90|90min|90minutes|1h30"]];
+let n=0;try{n=+localStorage.getItem("n")||0}catch(e){}
+const s=document.getElementById("s"),norm=t=>t.normalize("NFD").replace(/[^a-z0-9]/gi,"").toLowerCase();
+function go(i){n=i;try{localStorage.setItem("n",i)}catch(e){}show();scrollTo(0,0)}
+let ac;
+function play(code){if(ac)ac.close();ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();
+const o=ac.createOscillator(),g=ac.createGain(),u=.12;let t=ac.currentTime+.1;o.frequency.value=650;g.gain.value=0;o.connect(g);g.connect(ac.destination);
+for(const x of code){if(x=='.'||x=='-'){const d=x=='.'?u:3*u;g.gain.setValueAtTime(.6,t);g.gain.setValueAtTime(0,t+d);t+=d+u}else if(x=='/')t+=5*u}
+o.start();o.stop(t)}
+function show(){
+if(n==0){s.innerHTML='<h1>🚨 Vous êtes en état d’arrestation</h1><p>Motif : excès de bonne humeur (ou de bavardage). Résolvez les épreuves pour connaître votre peine.</p><button id="b">Commencer</button>';b.onclick=()=>go(1)}
+else if(n<=E.length){const[t,q,c,r]=E[n-1];s.innerHTML=`<small>Épreuve ${n} / 6</small><h1>${t}</h1><p>${q}</p><div class="code">${c}</div><input id="a" placeholder="Votre réponse" autocomplete="off"><button id="b">Valider</button><p id="m" role="status"></p>`;
+if(n==2){const d=s.querySelector(".code");d.innerHTML='<button id="son">🔊 Écouter le message</button>';son.onclick=()=>play(c)}
+b.onclick=()=>r.split("|").includes(norm(a.value))?go(n+1):m.textContent="❌ Raté, le gardien ricane. Essayez encore.";a.onkeydown=e=>{if(e.key=="Enter")b.onclick()}}
+else if(n==6){s.innerHTML='<small>Épreuve 6 / 6</small><h1>La photo d’identité</h1><p>1. Avec l’appareil photo de votre téléphone, prenez un selfie d’équipe avec vos plus belles têtes de prisonniers.</p><p>2. Envoyez-le en pièce jointe à <b style="user-select:all">michel.burniat@gmail.com</b> (avec l’accord de tous les membres de l’équipe).</p><p><a href="mailto:michel.burniat@gmail.com?subject=Selfie%20de%20prisonniers" target="_blank" rel="noopener">✉️ Préparer le mail</a></p><p>3. Choisissez ensuite la photo ci-dessous.</p><input id="f" type="file" accept="image/*"><div id="p"></div><button id="b" hidden>Découvrir notre verdict</button>';
+f.onchange=()=>{if(!f.files[0])return;p.innerHTML='<img alt="Votre équipe">';p.firstChild.src=URL.createObjectURL(f.files[0]);b.hidden=false};b.onclick=()=>go(7)}
+else{s.innerHTML='<h1>⚖️ Coupables !</h1><p>Vous êtes condamnés à la <b>Prison Infernale</b> d’Univerland, rue Féronstrée 54 à Liège.</p><p>⏱️ Durée de la peine : <b>1h30</b>.</p><p>🎁 Bonne nouvelle : cette peine est un <b>cadeau</b> !</p><p>La date reste à fixer : proposez vos préférences à votre enseignant.</p><p><a href="https://univerland-liege.be/prison-infernale/" target="_blank" rel="noopener">Voir votre future prison</a></p><button id="b">Rejouer</button>';b.onclick=()=>go(0)}}
+show();
+</script></body></html>
